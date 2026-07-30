@@ -1,2 +1,180 @@
-# speakbase
-Local-first English interview story, answer and recording practice workspace.
+# SpeakBase
+
+SpeakBase 是一个本地优先的英文面试材料库与录音练习工具。它帮助求职者把真实经历整理成故事，为高频问题准备 30 / 60 / 90 秒回答，并通过逐步减少提示、录音回听和模拟面试，把书面答案练成自然表达。
+
+> **重要的数据说明**
+>
+> - 数据默认只保存在当前设备的当前浏览器中。
+> - 清理浏览器网站数据、使用隐私模式或卸载浏览器，可能导致内容永久丢失。
+> - 请定期在「设置 → 备份与恢复」中导出 ZIP 备份。
+> - 录音不会自动上传到远程服务器。
+> - 更换设备或浏览器时，需要通过备份文件迁移数据。
+
+## 已实现功能
+
+- 首页：今日练习推荐、学习进度、最近练习、快速操作。
+- 问题库：23 道预置核心题目，搜索、分类/熟练度/回答状态筛选，收藏、增删改和练习入口。
+- 故事库：STAR + Reflection 引导式表单、分类、关键词、敏感信息提醒、问题多对多关联。
+- 回答编辑：每题独立保存 30 / 60 / 90 秒版本；中文框架、英文提纲、每段首句和可拖动关键词。
+- 版本管理：主动保存时创建快照；查看、恢复旧版本；当前正式回答单独保存。
+- 六级提示：完整英文、分段提纲、每段首句、英文关键词、中文结构、只展示问题。
+- 录音练习：MediaRecorder 权限处理、开始/暂停/继续/结束、计时、音量反馈、回放、重录和保存。
+- 录音历史：自评多选、播放、删除、同题唯一最佳录音、熟练度更新建议。
+- 模拟面试：按范围随机抽题，3 / 5 / 8 题，准备倒计时，30 / 60 / 90 秒回答限制，逐题录音和结果汇总。
+- 本地数据：Dexie 管理 IndexedDB；刷新后问题、故事、回答、版本、录音和练习记录仍保留。
+- 数据安全：JSZip 导出 `data.json + audio/`；导入前校验和摘要；支持合并与清空后导入；ID 冲突自动重映射。
+- 设置：偏好、恢复/移除示例、清空录音、清空练习记录、清空全部数据，危险操作二次确认。
+- 首次引导、示例标识、空状态、Toast、可理解错误提示、键盘焦点和移动端底部导航。
+- 离线 AI 接口预留：`TemplateAIService` 不调用网络、不杜撰用户经历，核心功能不依赖 AI。
+
+## 尚未实现
+
+- 登录、账号体系、云同步和多人协作。
+- 真实 AI 改写、语音转写、发音分析和自动评分。
+- 远程音频存储、跨设备自动同步。
+- PWA 离线安装、系统级通知和练习提醒。
+- 模拟面试中的自动麦克风启动。移动浏览器通常要求用户手势，因此当前由用户点击开始录音。
+
+## 技术栈
+
+- Next.js App Router、React、TypeScript
+- Tailwind CSS 4 + 自建轻量 UI 组件
+- Dexie.js / IndexedDB
+- Zustand
+- MediaRecorder API / Web Audio API
+- JSZip
+- Lucide React
+- ESLint
+
+## 本地运行
+
+建议使用 Node.js 22 和 npm。
+
+```bash
+npm install
+npm run dev
+```
+
+浏览器打开 [http://localhost:3000](http://localhost:3000)。录音要求安全上下文：本机 `localhost` 可以使用；远程环境必须是 HTTPS。
+
+完整检查：
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## 目录结构
+
+```text
+app/                         Next.js 页面与路由
+  questions/                 问题库与回答编辑
+  stories/                   故事库与故事表单
+  practice/                  单题录音练习（查询参数定位问题）
+  mock-interview/            模拟设置、进行中和结果页
+  settings/                  数据管理
+components/
+  answers/                   回答、关键词、故事关联
+  dashboard/                 首页工作台
+  layout/                    桌面/移动导航与首次引导
+  mock/                      模拟面试组件
+  practice/                  录音器、播放器、提示与历史
+  questions/                 问题卡片与表单
+  settings/                  ZIP 导入导出
+  stories/                   故事卡片与表单
+  ui/                        基础组件
+hooks/use-audio-recorder.ts  MediaRecorder 封装
+lib/db.ts                    Dexie 数据库与维护操作
+lib/backup.ts                ZIP 备份与恢复
+lib/seed.ts                  预置题目和明确标记的示例
+lib/ai-service.ts            离线 AI 服务接口预留
+public/og.png                分享预览图
+```
+
+## 数据存储
+
+数据库名为 `SpeakBaseDB`，Schema 版本为 1。以下表全部位于 IndexedDB：
+
+- `questions`
+- `stories`
+- `questionStoryRelations`
+- `answers`
+- `answerVersions`
+- `practiceSessions`（包含录音 `Blob`）
+- `mockInterviewSessions`
+- `settings`
+
+音频不会写入 `localStorage`，也不会在当前版本中发往服务器。对象 URL 只在播放时临时创建，并在组件更新或卸载时释放。
+
+## 备份与恢复
+
+导出文件结构：
+
+```text
+speakbase-backup-YYYY-MM-DD.zip
+├── data.json
+└── audio/
+    ├── practice-....webm
+    └── practice-....m4a
+```
+
+- `data.json` 保存所有文字、关系、设置和音频元数据。
+- `audio/` 保存实际 Blob，扩展名根据浏览器的录音 MIME 类型选择。
+- 合并导入会保留当前内容；遇到 ID 冲突时，为导入记录生成新 ID，并同步重映射关联。
+- 清空后导入会先删除当前数据，再恢复备份；界面会要求再次确认。
+- 导入会校验 ZIP、`data.json`、Schema 版本和音频文件完整性，失败时显示明确原因。
+
+## 浏览器兼容性
+
+- 桌面：最新版 Chrome、Edge、Safari、Firefox。
+- iPhone / iPad：建议最新版 Safari；Chrome iOS 使用相同的 WebKit 录音能力。
+- Android：建议最新版 Chrome。
+- 浏览器必须支持 IndexedDB、MediaRecorder 和 `getUserMedia`。
+- 不同浏览器录音格式可能为 WebM/Opus 或 MP4/M4A；应用会按支持情况自动选择。
+- iOS 录音期间建议保持页面在前台。切到后台可能导致录音中断。
+- 如果麦克风被拒绝，请在地址栏站点权限或系统设置中重新允许。
+
+## GitHub Pages 部署
+
+仓库已包含 `.github/workflows/deploy-pages.yml`。推送到 GitHub 的 `main` 分支后，工作流会自动导出静态站点并发布到 GitHub Pages：
+
+1. 打开仓库的 **Settings → Pages**。
+2. 将 **Source** 设为 **GitHub Actions**。
+3. 打开 **Actions**，等待 `Deploy SpeakBase to GitHub Pages` 完成。
+4. 访问 `https://<你的用户名>.github.io/<仓库名>/`。
+
+工作流会自动处理仓库子路径，详情页使用查询参数，因此用户自己创建的问题、故事和模拟记录都能在静态站点中打开和刷新。
+
+## Vercel 部署
+
+1. 将仓库推送到 GitHub、GitLab 或 Bitbucket。
+2. 在 Vercel 新建项目并导入仓库。
+3. Framework Preset 选择 **Next.js**，构建命令保持 `npm run build`。
+4. 可选设置 `NEXT_PUBLIC_SITE_URL=https://你的域名`，用于生成绝对分享链接；未设置时 Vercel 预览域名会自动生效。
+5. 部署后必须使用 HTTPS，浏览器才会允许麦克风访问。
+
+无需数据库、对象存储、AI 密钥或其他付费服务。请注意：部署不会让 IndexedDB 数据自动同步；每位访问者的数据仍只保存在自己的浏览器中。
+
+## 关键技术决策
+
+- **本地优先而非伪后端**：产品明确面向单用户 MVP，Dexie 能让结构化数据和 Blob 一起可靠持久化。
+- **音频与文字统一备份**：使用 ZIP 而不是把 Base64 塞进 JSON，文件更小，也更容易验证和恢复。
+- **保存即快照**：30 / 60 / 90 秒是并列正式版本；每次主动保存再进入各自的版本历史，避免混淆“长度”和“历史”。
+- **熟练度由用户确认**：系统根据提示等级给建议，但不会仅凭一次录音自动判定“已脱稿”。
+- **模拟录音手动启动**：这是对移动浏览器权限策略的兼容选择，避免自动录音在 Safari/Chrome 上静默失败。
+- **AI 不阻塞核心闭环**：当前模板服务始终可用，不调用真实模型，不生成未经确认的用户事实。
+- **静态托管可用**：详情页采用查询参数读取 IndexedDB 记录，使运行时生成的本地 ID 无需 Next.js 预渲染，也能部署到 GitHub Pages。
+
+## 验证状态
+
+项目已执行并通过：
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm run build`
+- 桌面端核心路由与首次引导冒烟测试
+- IndexedDB 刷新持久化验证
+- 390px 宽度移动端布局与横向溢出检查
+
+麦克风权限和实际录音质量与本机硬件、操作系统权限及浏览器有关，需要在目标设备上完成最后一次人工验收。
