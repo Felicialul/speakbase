@@ -24,7 +24,7 @@ export function MockInterviewRunner({ session, questions }: { session: MockInter
   const [persisted, setPersisted] = useState(false);
   const [recorderKey, setRecorderKey] = useState(0);
   const current = questions[index];
-  const autoNext = typeof window !== "undefined" && sessionStorage.getItem(`speakbase-mock-autonext-${session.id}`) === "1";
+  const autoNext = typeof window !== "undefined" && (sessionStorage.getItem(`youhuakeshuo-mock-autonext-${session.id}`) === "1" || sessionStorage.getItem(`speakbase-mock-autonext-${session.id}`) === "1");
 
   useEffect(() => {
     if (phase !== "prepare") return;

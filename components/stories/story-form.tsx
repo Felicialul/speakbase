@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Save } from "lucide-react";
 import { db } from "@/lib/db";
@@ -9,6 +10,7 @@ import { QUESTION_CATEGORY_LABELS, STORY_CATEGORY_LABELS } from "@/lib/constants
 import type { QuestionStoryRelation, Story, StoryCategory } from "@/lib/types";
 import { createId, splitTags } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 
@@ -33,6 +35,12 @@ export function StoryForm({ initialStory }: { initialStory?: Story }) {
   const [isSensitive, setIsSensitive] = useState(initialStory?.isSensitive ?? false);
   const [selectedQuestions, setSelectedQuestions] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const currentSnapshot = JSON.stringify({ title, category, summary, situation, task, action, result, reflection, keywordsZh, keywordsEn, isSensitive, selectedQuestions });
+  const initialSnapshot = JSON.stringify({ title: initialStory?.title ?? "", category: initialStory?.category ?? "project", summary: initialStory?.summary ?? "", situation: initialStory?.situation ?? "", task: initialStory?.task ?? "", action: initialStory?.action ?? "", result: initialStory?.result ?? "", reflection: initialStory?.reflection ?? "", keywordsZh: initialStory?.keywordsZh.join("，") ?? "", keywordsEn: initialStory?.keywordsEn.join(", ") ?? "", isSensitive: initialStory?.isSensitive ?? false, selectedQuestions: null });
+  const dirty = !saved && currentSnapshot !== initialSnapshot;
+  useUnsavedChanges(`story-form-${initialStory?.id ?? "new"}`, "个人故事", dirty);
 
   const relationIds = selectedQuestions ?? (existingRelations?.map((relation) => relation.questionId) ?? []);
   const toggleQuestion = (id: string) => setSelectedQuestions((current) => {
@@ -73,7 +81,8 @@ export function StoryForm({ initialStory }: { initialStory?: Story }) {
         }
       });
       addToast(initialStory ? "故事已更新" : "故事已加入你的材料库");
-      router.push("/stories");
+      setSaved(true);
+      router.push("/library?tab=stories");
     } catch {
       addToast("保存故事失败，请稍后重试", "error");
     } finally {
@@ -119,7 +128,7 @@ export function StoryForm({ initialStory }: { initialStory?: Story }) {
         </div>
       </section>
 
-      <div className="sticky-form-actions"><Button variant="secondary" onClick={() => router.push("/stories")}>取消</Button><Button type="submit" disabled={saving || !title.trim()}><Save size={17} />{saving ? "正在保存…" : "保存故事"}</Button></div>
+      <div className="sticky-form-actions"><Link href="/library?tab=stories" className="button button-secondary button-md">取消</Link><Button type="submit" disabled={saving || !title.trim()}><Save size={17} />{saving ? "正在保存…" : "保存故事"}</Button></div>
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, ArrowRight, BookOpenText, Library, NotebookPen } from "lucide-react";
 import { db } from "@/lib/db";
+import { APP_CONFIG } from "@/lib/app-config";
 import { TARGET_ROLE_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export function Onboarding() {
       open={settings?.hasCompletedOnboarding === false}
       onClose={() => undefined}
       closeable={false}
-      title="把你的英文面试材料，练成能自然说出来的话"
+      title={APP_CONFIG.tagline}
       description={`第 ${step} / 3 步 · 大约 1 分钟`}
       size="lg"
     >
@@ -111,7 +112,7 @@ export function Onboarding() {
         {step < 3 ? (
           <Button onClick={() => setStep((value) => value + 1)}>下一步<ArrowRight size={17} /></Button>
         ) : (
-          <Button onClick={complete}>进入 SpeakBase<ArrowRight size={17} /></Button>
+          <Button onClick={complete}>进入{APP_CONFIG.name}<ArrowRight size={17} /></Button>
         )}
       </footer>
     </Modal>

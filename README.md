@@ -1,6 +1,12 @@
-# SpeakBase
+# 有话可说
 
-SpeakBase 是一个本地优先的英文面试材料库与录音练习工具。它帮助求职者把真实经历整理成故事，为高频问题准备 30 / 60 / 90 秒回答，并通过逐步减少提示、录音回听和模拟面试，把书面答案练成自然表达。
+**英文面试表达练习**
+
+> 从无话可说，到有话可说。
+
+有话可说是一个本地优先的个人英文面试素材库与录音练习工具。它帮助求职者把真实经历整理成故事，为高频问题准备 30 / 60 / 90 秒回答，并通过逐步减少提示、录音回听和模拟面试，把真实经历练成能自然说出口的答案。
+
+在线体验：[https://felicialul.github.io/speakbase/](https://felicialul.github.io/speakbase/)
 
 > **重要的数据说明**
 >
@@ -12,14 +18,17 @@ SpeakBase 是一个本地优先的英文面试材料库与录音练习工具。�
 
 ## 已实现功能
 
-- 首页：今日练习推荐、学习进度、最近练习、快速操作。
-- 问题库：23 道预置核心题目，搜索、分类/熟练度/回答状态筛选，收藏、增删改和练习入口。
-- 故事库：STAR + Reflection 引导式表单、分类、关键词、敏感信息提醒、问题多对多关联。
-- 回答编辑：每题独立保存 30 / 60 / 90 秒版本；中文框架、英文提纲、每段首句和可拖动关键词。
+- 首页：继续上一次练习、今日推荐、学习进度、最近练习和快速操作。
+- 素材库：面试问题与个人故事双 Tab；旧问题/故事路由继续可用。
+- 面试问题：紧凑列表与卡片视图、快捷筛选、收藏、增删改和准备/自由回答分流。
+- 个人故事：STAR + Reflection 引导式表单、分类、关键词、敏感信息提醒、问题多对多关联。
+- 回答编辑：基础/高级模式；每题独立保存 30 / 60 / 90 秒版本；800ms 自动草稿与恢复提示。
 - 版本管理：主动保存时创建快照；查看、恢复旧版本；当前正式回答单独保存。
 - 六级提示：完整英文、分段提纲、每段首句、英文关键词、中文结构、只展示问题。
+- 开始练习：继续练习、今日推荐、收藏、未练熟、随机与自由选题入口。
 - 录音练习：MediaRecorder 权限处理、开始/暂停/继续/结束、计时、音量反馈、回放、重录和保存。
-- 录音历史：自评多选、播放、删除、同题唯一最佳录音、熟练度更新建议。
+- 录音历史：自评多选、播放、删除、同题唯一最佳录音、任意两条录音对比与复盘备注。
+- 熟练度建议：结合有效时长、练习次数、提示等级、自评和自由回答状态，只建议、由用户确认。
 - 模拟面试：按范围随机抽题，3 / 5 / 8 题，准备倒计时，30 / 60 / 90 秒回答限制，逐题录音和结果汇总。
 - 本地数据：Dexie 管理 IndexedDB；刷新后问题、故事、回答、版本、录音和练习记录仍保留。
 - 数据安全：JSZip 导出 `data.json + audio/`；导入前校验和摘要；支持合并与清空后导入；ID 冲突自动重映射。
@@ -69,10 +78,12 @@ npm run build
 
 ```text
 app/                         Next.js 页面与路由
+  library/                   素材库（问题 / 故事 Tab）
   questions/                 问题库与回答编辑
   stories/                   故事库与故事表单
-  practice/                  单题录音练习（查询参数定位问题）
+  practice/                  练习入口与单题录音（查询参数定位问题）
   mock-interview/            模拟设置、进行中和结果页
+  me/                        我的：目标、计划、统计与数据管理
   settings/                  数据管理
 components/
   answers/                   回答、关键词、故事关联
@@ -94,15 +105,17 @@ public/og.png                分享预览图
 
 ## 数据存储
 
-数据库名为 `SpeakBaseDB`，Schema 版本为 1。以下表全部位于 IndexedDB：
+为兼容已有浏览器数据，数据库名继续使用 `SpeakBaseDB`。当前 Schema 版本为 2，升级时只新增表和可选字段，不重建旧表。以下表全部位于 IndexedDB：
 
 - `questions`
 - `stories`
 - `questionStoryRelations`
 - `answers`
+- `answerDrafts`
 - `answerVersions`
 - `practiceSessions`（包含录音 `Blob`）
 - `mockInterviewSessions`
+- `recordingComparisonReviews`
 - `settings`
 
 音频不会写入 `localStorage`，也不会在当前版本中发往服务器。对象 URL 只在播放时临时创建，并在组件更新或卸载时释放。
@@ -112,7 +125,7 @@ public/og.png                分享预览图
 导出文件结构：
 
 ```text
-speakbase-backup-YYYY-MM-DD.zip
+youhuakeshuo-backup-YYYY-MM-DD.zip
 ├── data.json
 └── audio/
     ├── practice-....webm
@@ -124,6 +137,7 @@ speakbase-backup-YYYY-MM-DD.zip
 - 合并导入会保留当前内容；遇到 ID 冲突时，为导入记录生成新 ID，并同步重映射关联。
 - 清空后导入会先删除当前数据，再恢复备份；界面会要求再次确认。
 - 导入会校验 ZIP、`data.json`、Schema 版本和音频文件完整性，失败时显示明确原因。
+- 继续兼容旧版 `speakbase-backup-*.zip` 和其中的 Schema v1 数据。
 
 ## 浏览器兼容性
 
@@ -141,7 +155,7 @@ speakbase-backup-YYYY-MM-DD.zip
 
 1. 打开仓库的 **Settings → Pages**。
 2. 将 **Source** 设为 **GitHub Actions**。
-3. 打开 **Actions**，等待 `Deploy SpeakBase to GitHub Pages` 完成。
+3. 打开 **Actions**，等待 `Deploy 有话可说 to GitHub Pages` 完成。
 4. 访问 `https://<你的用户名>.github.io/<仓库名>/`。
 
 工作流会自动处理仓库子路径，详情页使用查询参数，因此用户自己创建的问题、故事和模拟记录都能在静态站点中打开和刷新。
@@ -165,6 +179,8 @@ speakbase-backup-YYYY-MM-DD.zip
 - **模拟录音手动启动**：这是对移动浏览器权限策略的兼容选择，避免自动录音在 Safari/Chrome 上静默失败。
 - **AI 不阻塞核心闭环**：当前模板服务始终可用，不调用真实模型，不生成未经确认的用户事实。
 - **静态托管可用**：详情页采用查询参数读取 IndexedDB 记录，使运行时生成的本地 ID 无需 Next.js 预渲染，也能部署到 GitHub Pages。
+- **草稿与正式回答分离**：自动草稿写入 `answerDrafts`，不创建历史；只有主动保存才更新正式回答并创建快照。
+- **兼容式 Schema 升级**：Dexie v2 保留原 v1 表和数据库名，只增加草稿、录音复盘及可选字段。
 
 ## 验证状态
 

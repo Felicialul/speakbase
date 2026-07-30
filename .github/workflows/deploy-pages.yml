@@ -1,4 +1,4 @@
-name: Deploy SpeakBase to GitHub Pages
+name: Deploy 有话可说 to GitHub Pages
 
 on:
   push:

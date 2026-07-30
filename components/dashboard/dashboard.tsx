@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowRight, BookOpenText, Library, Mic2, Plus, Shuffle } from "lucide-react";
+import { ArrowRight, BookOpenText, History, Library, Mic2, Plus, Shuffle } from "lucide-react";
 import { db } from "@/lib/db";
+import { APP_CONFIG } from "@/lib/app-config";
 import { MASTERY_ORDER, HINT_LABELS } from "@/lib/constants";
 import type { PracticeSession, Question } from "@/lib/types";
 import { formatDate, formatDuration } from "@/lib/utils";
@@ -50,27 +51,31 @@ export function Dashboard() {
     ["本周练习", data.sessions.filter((session) => new Date(session.createdAt).getTime() >= weekStart).length],
     ["个人故事", data.stories.filter((story) => !story.isExample).length],
   ];
+  const lastSession = data.sessions[0];
+  const lastQuestion = lastSession ? questionMap.get(lastSession.questionId) : undefined;
 
   return (
     <div className="page-stack">
       <PageHeader
         eyebrow="今日工作台"
         title={data.settings?.displayName ? `${data.settings.displayName}，今天想练什么？` : "今天，练一段真正属于你的回答"}
-        description="先写清楚，再练到能自然说出来。每次十分钟，也算向前一步。"
+        description={APP_CONFIG.tagline}
         actions={<Link href="/questions/new" className="button button-primary button-md"><Plus size={17} />新建问题</Link>}
       />
+
+      {lastQuestion && <section className="home-continue-card"><div><span><History size={17} />继续上一次练习</span><h2>{lastQuestion.questionEn}</h2><p>{lastQuestion.questionZh}</p></div><Link className="button button-primary button-lg" href={`/practice?questionId=${encodeURIComponent(lastQuestion.id)}&duration=${lastSession.durationType}&quick=1`}><Mic2 size={18} />继续练习</Link></section>}
 
       <section className="dashboard-hero">
         <div>
           <p className="eyebrow light">连续积累，比临时背诵更可靠</p>
-          <h2>你的面试材料，应该越练越像你。</h2>
-          <p>把真实经历拆成可复用故事，再为不同问题准备合适长度的表达。</p>
+          <h2>{APP_CONFIG.slogan}</h2>
+          <p>{APP_CONFIG.tagline}</p>
         </div>
         <div className="hero-goal"><span>今日建议</span><strong>{Math.max(1, data.settings?.dailyPracticeGoal ?? 1)} 题</strong><small>从低提示练起</small></div>
       </section>
 
       <section className="section-block">
-        <div className="section-heading"><div><p className="eyebrow">今日练习</p><h2>从这几道开始</h2></div><Link href="/questions">查看全部 <ArrowRight size={15} /></Link></div>
+        <div className="section-heading"><div><p className="eyebrow">今日练习</p><h2>从这几道开始</h2></div><Link href="/practice">查看全部 <ArrowRight size={15} /></Link></div>
         {recommendations.length ? (
           <div className="card-grid three">
             {recommendations.map((question) => <QuestionCard key={question.id} question={question} hasAnswer={answeredIds.has(question.id)} compact />)}
@@ -107,11 +112,11 @@ export function Dashboard() {
         </section>
 
         <section className="section-block quick-panel">
-          <div className="section-heading"><div><p className="eyebrow">快速操作</p><h2>继续搭建弹药库</h2></div></div>
+          <div className="section-heading"><div><p className="eyebrow">快速操作</p><h2>继续丰富素材库</h2></div></div>
           <div className="quick-actions">
             <Link href="/questions/new"><span><BookOpenText size={19} /></span><strong>新建问题</strong><small>加入你遇到的新题</small></Link>
             <Link href="/stories/new"><span><Library size={19} /></span><strong>新建故事</strong><small>整理一段真实经历</small></Link>
-            <Link href={recommendations[0] ? `/practice?questionId=${encodeURIComponent(recommendations[0].id)}` : "/questions"}><span><Shuffle size={19} /></span><strong>随机练习</strong><small>现在就开口说一遍</small></Link>
+            <Link href="/practice"><span><Shuffle size={19} /></span><strong>随机练习</strong><small>现在就开口说一遍</small></Link>
             <Link href="/mock-interview"><span><Mic2 size={19} /></span><strong>模拟面试</strong><small>连续完成一组题目</small></Link>
           </div>
         </section>

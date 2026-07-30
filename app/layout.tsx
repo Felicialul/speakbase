@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
+import { APP_CONFIG } from "@/lib/app-config";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
   ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
@@ -9,21 +10,19 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SpeakBase · 英文面试弹药库",
-    template: "%s · SpeakBase",
+    default: `${APP_CONFIG.name} · ${APP_CONFIG.subtitle}`,
+    template: `%s · ${APP_CONFIG.name}`,
   },
-  description: "整理真实经历、打磨英文回答、录音练到自然表达。",
+  description: APP_CONFIG.tagline,
   openGraph: {
     type: "website",
-    title: "SpeakBase · 英文面试弹药库",
-    description: "把英文面试材料，练成能自然说出来的话。",
-    images: [{ url: `${basePath}/og.png`, width: 1536, height: 1024, alt: "SpeakBase 英文面试练习工作台" }],
+    title: `${APP_CONFIG.name} · ${APP_CONFIG.subtitle}`,
+    description: APP_CONFIG.slogan,
   },
   twitter: {
-    card: "summary_large_image",
-    title: "SpeakBase · 英文面试弹药库",
-    description: "故事、回答、录音练习，都沉淀在你的浏览器中。",
-    images: [`${basePath}/og.png`],
+    card: "summary",
+    title: `${APP_CONFIG.name} · ${APP_CONFIG.subtitle}`,
+    description: APP_CONFIG.tagline,
   },
   icons: {
     icon: `${basePath}/favicon.svg`,

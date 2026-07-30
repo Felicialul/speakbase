@@ -8,6 +8,7 @@ import { DEFAULT_STRUCTURE, MASTERY_LABELS, QUESTION_CATEGORY_LABELS } from "@/l
 import type { DurationType, MasteryStatus, Question, QuestionCategory } from "@/lib/types";
 import { createId, splitLines } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 
@@ -30,6 +31,11 @@ export function QuestionForm({
   const [duration, setDuration] = useState<DurationType>(initialQuestion?.targetDuration ?? 60);
   const [mastery, setMastery] = useState<MasteryStatus>(initialQuestion?.masteryStatus ?? "not_started");
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const currentSnapshot = JSON.stringify({ questionEn, questionZh, category, intent, structure, duration, mastery });
+  const initialSnapshot = JSON.stringify({ questionEn: initialQuestion?.questionEn ?? "", questionZh: initialQuestion?.questionZh ?? "", category: initialQuestion?.category ?? "other", intent: initialQuestion?.interviewerIntent ?? "", structure: (initialQuestion?.recommendedStructure ?? DEFAULT_STRUCTURE).join("\n"), duration: initialQuestion?.targetDuration ?? 60, mastery: initialQuestion?.masteryStatus ?? "not_started" });
+  const dirty = !saved && currentSnapshot !== initialSnapshot;
+  useUnsavedChanges(`question-form-${initialQuestion?.id ?? "new"}`, "问题信息", dirty);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -53,7 +59,8 @@ export function QuestionForm({
     };
     try {
       await db.questions.put(question);
-      addToast(initialQuestion ? "问题已更新" : "问题已加入你的问题库");
+      setSaved(true);
+      addToast(initialQuestion ? "问题已更新" : "问题已加入你的素材库");
       onSaved?.(question);
       if (!onSaved) router.push(`/questions/detail?id=${encodeURIComponent(question.id)}`);
     } catch {
@@ -75,7 +82,7 @@ export function QuestionForm({
       <Field label="面试官考察点"><Textarea value={intent} onChange={(event) => setIntent(event.target.value)} rows={3} placeholder="这道题通常在考察什么？" /></Field>
       <Field label="推荐回答结构" hint="每行一个提示"><Textarea value={structure} onChange={(event) => setStructure(event.target.value)} rows={5} /></Field>
       <div className="form-actions">
-        {onCancel && <Button variant="secondary" onClick={onCancel}>取消</Button>}
+        {onCancel && <Button variant="secondary" onClick={() => { if (!dirty || window.confirm("当前修改尚未保存。\n\n离开后，这些修改将会丢失。")) onCancel(); }}>取消</Button>}
         <Button type="submit" disabled={saving || !questionEn.trim()}><Save size={17} />{saving ? "正在保存…" : "保存问题"}</Button>
       </div>
     </form>

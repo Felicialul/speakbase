@@ -100,6 +100,19 @@ export interface AnswerVersion {
   createdAt: string;
 }
 
+export interface AnswerDraft {
+  id: string;
+  questionId: string;
+  duration: DurationType;
+  contentEn: string;
+  outlineZh: string[];
+  sectionPrompts: string[];
+  openingPrompts: string[];
+  keywords: string[];
+  note?: string;
+  updatedAt: string;
+}
+
 export interface PracticeSession {
   id: string;
   questionId: string;
@@ -112,7 +125,19 @@ export interface PracticeSession {
   audioMimeType: string;
   selfAssessmentTags: string[];
   isBestRecording: boolean;
+  isFreePractice?: boolean;
   createdAt: string;
+}
+
+export interface RecordingComparisonReview {
+  id: string;
+  questionId: string;
+  firstPracticeId: string;
+  secondPracticeId: string;
+  improvementTags: string[];
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface MockInterviewSession {
@@ -131,6 +156,7 @@ export interface AppSettings {
   targetRoles: string[];
   dailyPracticeGoal: number;
   weeklyPracticeGoal?: number;
+  questionViewMode?: "list" | "card";
   hasCompletedOnboarding: boolean;
   createdAt: string;
   updatedAt: string;

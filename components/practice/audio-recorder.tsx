@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { CircleStop, Mic, Pause, Play, RotateCcw } from "lucide-react";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { formatDuration } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { AudioPlayer } from "./audio-player";
 
 export function AudioRecorder({
@@ -20,6 +21,7 @@ export function AudioRecorder({
 }) {
   const recorder = useAudioRecorder();
   const deliveredBlobRef = useRef<Blob | null>(null);
+  const recorderId = useId();
 
   useEffect(() => {
     if (recorder.audioBlob && deliveredBlobRef.current !== recorder.audioBlob) {
@@ -32,20 +34,8 @@ export function AudioRecorder({
     if (limitSeconds && recorder.status === "recording" && recorder.elapsedTime >= limitSeconds) recorder.stop();
   }, [limitSeconds, recorder]);
 
-  const hasUnsaved = Boolean(recorder.audioBlob) && !isPersisted;
-  useEffect(() => {
-    document.body.dataset.unsavedRecording = hasUnsaved || recorder.status === "recording" || recorder.status === "paused" ? "true" : "false";
-    const warn = (event: BeforeUnloadEvent) => {
-      if (document.body.dataset.unsavedRecording !== "true") return;
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      delete document.body.dataset.unsavedRecording;
-    };
-  }, [hasUnsaved, recorder.status]);
+  const hasUnsaved = (Boolean(recorder.audioBlob) && !isPersisted) || recorder.status === "recording" || recorder.status === "paused";
+  useUnsavedChanges(`recording-${recorderId}`, "录音", hasUnsaved, () => recorder.reset());
 
   const reset = () => {
     recorder.reset();

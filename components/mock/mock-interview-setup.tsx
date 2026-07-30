@@ -38,7 +38,7 @@ export function MockInterviewSetup({ questions }: { questions: Question[] }) {
     const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
     const id = createId("mock");
     await db.mockInterviewSessions.add({ id, questionIds: selected.map((question) => question.id), practiceSessionIds: [], preparationSeconds, answerLimitSeconds, startedAt: new Date().toISOString() });
-    sessionStorage.setItem(`speakbase-mock-autonext-${id}`, autoNext ? "1" : "0");
+    sessionStorage.setItem(`youhuakeshuo-mock-autonext-${id}`, autoNext ? "1" : "0");
     router.push(`/mock-interview/session?sessionId=${encodeURIComponent(id)}`);
   };
 

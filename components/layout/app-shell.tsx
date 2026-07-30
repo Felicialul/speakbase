@@ -4,27 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  BookOpenText,
+  CircleUserRound,
   Home,
   Library,
   Menu,
   Mic2,
-  Settings,
+  MessagesSquare,
   Sparkles,
   X,
 } from "lucide-react";
+import { APP_CONFIG } from "@/lib/app-config";
 import { cn } from "@/lib/utils";
 import { initializeDatabase } from "@/lib/db";
+import { useAppStore } from "@/lib/store";
+import { discardAllUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastRegion } from "@/components/ui/toast";
 import { Onboarding } from "./onboarding";
 
-const navItems = [
-  { href: "/", label: "首页", icon: Home },
-  { href: "/questions", label: "问题库", icon: BookOpenText },
-  { href: "/stories", label: "故事库", icon: Library },
-  { href: "/mock-interview", label: "模拟面试", icon: Mic2 },
-  { href: "/settings", label: "设置", icon: Settings },
+const navItems: Array<{ href: string; label: string; mobileLabel?: string; icon: typeof Home; paths: string[] }> = [
+  { href: "/", label: "首页", icon: Home, paths: ["/"] },
+  { href: "/library?tab=questions", label: "素材库", icon: Library, paths: ["/library", "/questions", "/stories"] },
+  { href: "/practice", label: "开始练习", mobileLabel: "练习", icon: Mic2, paths: ["/practice"] },
+  { href: "/mock-interview", label: "模拟面试", mobileLabel: "模拟", icon: MessagesSquare, paths: ["/mock-interview"] },
+  { href: "/me", label: "我的", icon: CircleUserRound, paths: ["/me", "/settings"] },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -32,6 +36,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [databaseError, setDatabaseError] = useState("");
+  const [pendingHref, setPendingHref] = useState("");
+  const unsavedSources = useAppStore((state) => state.unsavedSources);
+  const clearUnsaved = useAppStore((state) => state.clearUnsaved);
+  const hasUnsaved = Object.keys(unsavedSources).length > 0;
 
   useEffect(() => {
     initializeDatabase()
@@ -42,26 +50,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const guardUnsavedRecording = (event: MouseEvent) => {
-      if (document.body.dataset.unsavedRecording !== "true") return;
+    const guardUnsavedNavigation = (event: MouseEvent) => {
+      if (!hasUnsaved || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as HTMLElement).closest("a");
       if (!anchor || anchor.target === "_blank") return;
-      if (!window.confirm("当前有尚未保存的录音。离开页面会丢失这段录音，确认离开吗？")) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      const target = new URL(anchor.href, window.location.href);
+      if (target.origin !== window.location.origin || target.href === window.location.href) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingHref(target.href);
     };
-    document.addEventListener("click", guardUnsavedRecording, true);
-    return () => document.removeEventListener("click", guardUnsavedRecording, true);
-  }, []);
+    document.addEventListener("click", guardUnsavedNavigation, true);
+    return () => document.removeEventListener("click", guardUnsavedNavigation, true);
+  }, [hasUnsaved]);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!hasUnsaved) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsaved]);
+
+  const isActive = (paths: string[]) => paths.some((path) => path === "/" ? pathname === "/" : pathname.startsWith(path));
 
   if (databaseError) {
     return (
       <main className="fatal-state">
-        <span><BookOpenText size={26} /></span>
+        <span><Library size={26} /></span>
         <h1>暂时无法打开你的材料库</h1>
         <p>{databaseError}</p>
         <Button onClick={() => window.location.reload()}>重新载入</Button>
@@ -82,11 +100,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-shell">
       <aside className={cn("sidebar", mobileMenuOpen && "sidebar-open")}>
         <div className="brand-row">
-          <Link href="/" className="brand" aria-label="SpeakBase 首页">
-            <span className="brand-mark">SB</span>
+          <Link href="/" className="brand" aria-label={`${APP_CONFIG.name}首页`}>
+            <span className="brand-mark">{APP_CONFIG.shortName}</span>
             <span>
-              <strong>SpeakBase</strong>
-              <small>面试弹药库</small>
+              <strong>{APP_CONFIG.name}</strong>
+              <small>{APP_CONFIG.subtitle}</small>
             </span>
           </Link>
           <Button variant="ghost" size="icon" className="sidebar-close" onClick={() => setMobileMenuOpen(false)} aria-label="关闭菜单">
@@ -97,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className={cn("nav-link", isActive(item.href) && "active")}>
+              <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className={cn("nav-link", item.href === "/practice" && "practice-nav-link", isActive(item.paths) && "active")}>
                 <Icon size={19} />
                 <span>{item.label}</span>
               </Link>
@@ -107,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="sidebar-note">
           <span className="note-dot" />
           <p>所有材料和录音默认只保存在这台设备的当前浏览器。</p>
-          <Link href="/settings">立即备份</Link>
+          <Link href="/me">立即备份</Link>
         </div>
       </aside>
 
@@ -116,25 +134,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="app-main">
         <div className="mobile-topbar">
           <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)} aria-label="打开菜单"><Menu size={21} /></Button>
-          <Link href="/" className="mobile-brand"><span className="brand-mark">SB</span><strong>SpeakBase</strong></Link>
-          <Link href="/settings" className="mobile-settings" aria-label="设置"><Settings size={20} /></Link>
+          <Link href="/" className="mobile-brand"><span className="brand-mark">{APP_CONFIG.shortName}</span><strong>{APP_CONFIG.name}</strong></Link>
+          <Link href="/me" className="mobile-settings" aria-label="我的"><CircleUserRound size={20} /></Link>
         </div>
         <main className="content">{children}</main>
       </div>
 
       <nav className="mobile-bottom-nav" aria-label="移动端导航">
-        {navItems.slice(0, 4).map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.href} href={item.href} className={cn(isActive(item.href) && "active")}>
+            <Link key={item.href} href={item.href} className={cn(item.href === "/practice" && "practice-tab", isActive(item.paths) && "active")}>
               <Icon size={20} />
-              <span>{item.label}</span>
+              <span>{item.mobileLabel ?? item.label}</span>
             </Link>
           );
         })}
       </nav>
       <Onboarding />
       <ToastRegion />
+      <ConfirmDialog
+        open={Boolean(pendingHref)}
+        onClose={() => setPendingHref("")}
+        onConfirm={async () => {
+          const href = pendingHref;
+          await discardAllUnsavedChanges();
+          clearUnsaved();
+          setPendingHref("");
+          window.location.assign(href);
+        }}
+        title="当前修改尚未保存"
+        description="离开后，这些修改将会丢失。"
+        cancelLabel="继续编辑"
+        confirmLabel="放弃修改并离开"
+      />
     </div>
   );
 }

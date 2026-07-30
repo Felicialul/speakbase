@@ -8,6 +8,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "确认",
+  cancelLabel = "取消",
   tone = "danger",
   onConfirm,
   onClose,
@@ -16,6 +17,7 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   tone?: "danger" | "primary";
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
@@ -23,7 +25,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} title={title} description={description} size="sm">
       <div className="modal-actions">
-        <Button variant="secondary" onClick={onClose}>取消</Button>
+        <Button variant="secondary" onClick={onClose}>{cancelLabel}</Button>
         <Button variant={tone} onClick={onConfirm}>{confirmLabel}</Button>
       </div>
     </Modal>

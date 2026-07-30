@@ -108,6 +108,7 @@ export function createDefaultSettings(): AppSettings {
     id: "default",
     targetRoles: [],
     dailyPracticeGoal: 1,
+    questionViewMode: "list",
     hasCompletedOnboarding: false,
     createdAt: now(),
     updatedAt: now(),

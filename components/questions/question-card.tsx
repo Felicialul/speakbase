@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, Clock3, Mic2 } from "lucide-react";
+import { Bookmark, Clock3 } from "lucide-react";
 import { db } from "@/lib/db";
 import { QUESTION_CATEGORY_LABELS } from "@/lib/constants";
 import type { Question } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MasteryBadge } from "@/components/ui/mastery-badge";
+import { StartPracticeAction } from "@/components/practice/start-practice-action";
 
 export function QuestionCard({
   question,
@@ -55,7 +56,7 @@ export function QuestionCard({
       )}
       <div className="question-card-actions">
         <Link className="button button-secondary button-sm" href={`/questions/detail?id=${encodeURIComponent(question.id)}`}>{hasAnswer ? "继续编辑" : "准备回答"}</Link>
-        <Link className="button button-primary button-sm" href={`/practice?questionId=${encodeURIComponent(question.id)}`}><Mic2 size={16} />开始练习</Link>
+        <StartPracticeAction question={question} hasAnswer={Boolean(hasAnswer)} quick={compact} />
         {onDelete && <Button variant="ghost" size="sm" className="delete-inline" onClick={() => onDelete(question)}>删除</Button>}
       </div>
     </article>
