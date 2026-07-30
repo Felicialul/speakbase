@@ -20,5 +20,5 @@ export function DataExportPanel() {
       setExporting(false);
     }
   };
-  return <div className="settings-card"><span className="settings-icon"><Archive size={21} /></span><div><h3>导出全部数据</h3><p>生成一个 ZIP，包含文字数据和 audio 目录中的全部录音。建议在集中练习后备份一次。</p></div><Button onClick={handleExport} disabled={exporting}><Download size={17} />{exporting ? "正在打包…" : "导出备份"}</Button></div>;
+  return <div className="settings-card"><span className="settings-icon"><Archive size={21} /></span><div><h3>导出全部数据</h3><p>生成一个 ZIP，包含文字数据和 audio 目录中的全部录音。换设备前请从内容最新的设备导出。</p></div><Button onClick={handleExport} disabled={exporting}><Download size={17} />{exporting ? "正在打包…" : "导出备份"}</Button></div>;
 }

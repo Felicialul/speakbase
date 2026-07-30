@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f6f62" />
+    <title>暂时离线 · 有话可说</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #25312d; background: #f4f2eb; }
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; margin: 0; padding: 24px; }
+      main { width: min(440px,100%); padding: 32px; background: #fffef9; border: 1px solid #dedbd0; border-radius: 20px; box-shadow: 0 16px 45px rgba(31,48,42,.1); text-align: center; }
+      .mark { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 18px; color: #fffef9; background: #3f6f62; border-radius: 18px; font-weight: 800; }
+      h1 { margin: 0; font-family: Georgia, "Songti SC", serif; font-size: 28px; }
+      p { margin: 10px 0 22px; color: #66716d; font-size: 14px; line-height: 1.7; }
+      button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 11px; color: #fff; background: #3f6f62; font: inherit; font-weight: 700; cursor: pointer; }
+      small { display: block; margin-top: 18px; color: #7b827f; font-size: 12px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">有话</div>
+      <h1>现在没有网络</h1>
+      <p>已经打开过的页面和本地材料仍可能继续使用。恢复网络后，重新载入即可获取最新页面。</p>
+      <button type="button" onclick="location.reload()">重新载入</button>
+      <small>问题、故事、回答和录音仍保存在当前设备的浏览器中。</small>
+    </main>
+  </body>
+</html>

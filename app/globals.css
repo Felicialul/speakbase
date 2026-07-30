@@ -734,3 +734,47 @@ body { font-size: 14px; }
   .post-save-actions .button { width: 100%; }
   .profile-settings-form { grid-template-columns: 1fr; }
 }
+
+/* Installable PWA and manual device transfer */
+.pwa-install-banner, .pwa-update-banner { position: fixed; z-index: 44; right: 22px; bottom: 22px; display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 11px; width: min(480px,calc(100vw - 32px)); padding: 13px; color: #fff; background: #294b43; border: 1px solid rgba(255,255,255,.14); border-radius: 15px; box-shadow: 0 14px 38px rgba(28,46,40,.24); }
+.pwa-update-banner { grid-template-columns: minmax(0,1fr) auto; background: #334b53; }
+.pwa-banner-icon { width: 39px; height: 39px; display: inline-flex; align-items: center; justify-content: center; color: #dceae5; background: rgba(255,255,255,.1); border-radius: 11px; }
+.pwa-install-banner strong, .pwa-install-banner small, .pwa-update-banner strong, .pwa-update-banner small { display: block; }
+.pwa-install-banner strong, .pwa-update-banner strong { font-size: 14px; }
+.pwa-install-banner small, .pwa-update-banner small { margin-top: 2px; color: rgba(255,255,255,.7); font-size: 11px; line-height: 1.45; }
+.pwa-install-banner .button, .pwa-update-banner .button { color: #294b43; background: #fffef9; }
+.pwa-banner-close { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: rgba(255,255,255,.72); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.pwa-banner-close:hover { color: #fff; background: rgba(255,255,255,.1); }
+.pwa-install-steps { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.pwa-install-steps li { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 11px; padding: 12px; background: #f4f2eb; border-radius: 11px; }
+.pwa-install-steps li > span { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--accent); border-radius: 9px; font-size: 13px; font-weight: 800; }
+.pwa-install-steps strong { display: block; font-size: 14px; }
+.pwa-install-steps p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.pwa-local-note { margin-top: 14px; padding: 13px; color: #5d5143; background: #f3ebde; border: 1px solid #e1d3bd; border-radius: 11px; }
+.pwa-local-note strong { font-size: 13px; }
+.pwa-local-note p { margin: 3px 0 0; font-size: 12px; line-height: 1.55; }
+.pwa-settings-card { grid-template-columns: 42px minmax(0,1fr) auto; }
+.pwa-installed-label { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; font-weight: 750; }
+.manual-transfer-guide { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 18px; margin-bottom: 12px; padding: 18px; background: #edf1ec; border: 1px solid #d6dfda; border-radius: 14px; }
+.transfer-device-flow { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--accent); }
+.manual-transfer-guide h3 { margin: 0; font-size: 15px; }
+.manual-transfer-guide ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 24px; margin: 8px 0; padding-left: 19px; color: #55625d; font-size: 12px; line-height: 1.55; }
+.manual-transfer-guide p { display: flex; align-items: flex-start; gap: 6px; margin: 9px 0 0; color: #77624d; font-size: 12px; line-height: 1.5; }
+.manual-transfer-guide p svg { flex: 0 0 auto; margin-top: 2px; }
+
+@media (max-width: 820px) {
+  .pwa-install-banner, .pwa-update-banner { right: 12px; bottom: calc(77px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+}
+
+@media (max-width: 620px) {
+  .pwa-install-banner { grid-template-columns: auto minmax(0,1fr) auto; }
+  .pwa-install-banner .button { grid-column: 2; width: fit-content; }
+  .pwa-banner-close { grid-column: 3; grid-row: 1; }
+  .pwa-update-banner { grid-template-columns: 1fr; }
+  .pwa-update-banner .button { width: 100%; }
+  .pwa-settings-card { grid-template-columns: 38px minmax(0,1fr); }
+  .pwa-settings-card > .button, .pwa-settings-card > .pwa-installed-label { grid-column: 1 / -1; width: 100%; justify-content: center; }
+  .manual-transfer-guide { grid-template-columns: 1fr; padding: 15px; }
+  .transfer-device-flow { justify-content: flex-start; }
+  .manual-transfer-guide ol { grid-template-columns: 1fr; }
+}
